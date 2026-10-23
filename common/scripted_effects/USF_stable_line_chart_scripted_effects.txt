@@ -1323,7 +1323,7 @@ POC_penetration_parliament_increased = {
 
 
 #军队警戒到达阈值
-POC_guiding_government_towards = {
+POC_guiding_government_towards_military = {
     OCF = {
         if = {
             limit = {
@@ -1331,9 +1331,9 @@ POC_guiding_government_towards = {
             }
             add_opinion_modifier = {
                 target = NAC
-                modifier = OCF_support_lotian_low
+                modifier = OCF_disruptive_activities
             }
-            NAC = { country_event = { id = USF_OCF_intervention.6 } }
+            NAC = { country_event = { id = USF_OCF_intervention.6 } }#干涉彼岸洋选举的行动失败
         }
         if = {
             limit = {
@@ -1341,16 +1341,16 @@ POC_guiding_government_towards = {
             }
             add_opinion_modifier = {
                 target = USF
-                modifier = OCF_support_lotian_low
+                modifier = OCF_disruptive_activities
             }
-            USF = { country_event = { id = USF_OCF_intervention.6 } }
+            USF = { country_event = { id = USF_OCF_intervention.6 } }#干涉彼岸洋选举的行动失败
         }
 
     }
     #如果政府倾向外部国家
     if = {
         limit = { POC_ocf_internal_inclination_government = no }
-        OCF = { country_event = { id = OCF.54 } }
+        OCF = { country_event = { id = OCF.54 } }#政变！
     }
 
     #如果政府掌握度过低
@@ -1359,12 +1359,40 @@ POC_guiding_government_towards = {
             set_temp_variable = { temp_parliamentary_mastery = 50 }
             USF_parliamentary_mastery_less_than_trigger = yes
         }
-        OCF = { country_event = { id = OCF.55 } }
+        OCF = { country_event = { id = OCF.55 } }#清算
     }
 
     #无事发生
     else = {
-        OCF = { country_event = { id = OCF.56 } }
+        OCF = { country_event = { id = OCF.56 } }#稳定的一天
     }
 
+}
+
+#结算
+POC_guiding_government_towards_settlement = {
+    if = {
+        limit = { POC_eia_internal_inclination_government = yes }#倾向罗西亚
+        set_country_flag = POC_eia_internal_inclination_government_flag
+    }
+    if = {
+        limit = { POC_usf_internal_inclination_government = yes }#倾向合众国
+        set_country_flag = POC_usf_internal_inclination_government_flag
+    }
+    if = {
+        limit = { check_variable = { global.influence_oceanic_government_progress_f < 50 } }
+        set_country_flag = POC_guiding_government_towards_settlement_puppet_flag
+    }
+
+    if = {
+        limit = { POC_ocf_internal_inclination_government = yes } #政府内部没有倾向
+        if = {
+            limit = { check_variable = { global.influence_oceanic_government_progress_f < 50 } }#政府内部不独立
+            country_event = { id = OCF.55 }#清算
+        }
+        else = {
+            country_event = { id = OCF.56 }#稳定的一天
+        }
+    }
+    clr_global_flag = USF_intervention_in_trans_oceanic_region_category_flag
 }
