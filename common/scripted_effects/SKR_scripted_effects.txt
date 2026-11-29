@@ -3302,162 +3302,424 @@ SKR_bandream_new_clothes = {
 ##################################################################################################
 #辣舞莱芜
 ##################################################################################################
+# ==========================================
+# 预计算模块：统一计算所有偶像的核心乘数
+# ==========================================
+NIS_calculate_all_idol_modifiers = {
+    hidden_effect = {
+        # 1. 高坂穗乃果 (Honoka)：特训压力-4%/级；每日压力增速-0.03/级
+        set_temp_variable = { tmp_lv = SKR.SKR_Kousaka_Honoka_level }
+        set_variable = { SKR.NIS_mod_honoka_stress_pct = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_honoka_stress_pct = -0.04 }
+        
+        set_temp_variable = { tmp_daily = tmp_lv }
+        multiply_temp_variable = { tmp_daily = -0.03 }
+        set_variable = { SKR.NIS_mod_honoka_daily_stress_flat = tmp_daily }
+
+        # 2. 绚濑绘里 (Eri)：舞蹈+3/级；效率+4%/级
+        set_temp_variable = { tmp_lv = SKR.SKR_Ayase_Eri_level }
+        set_variable = { SKR.NIS_mod_eri_dance_flat = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_eri_dance_flat = 3 }
+        
+        set_variable = { SKR.NIS_mod_eri_dance_pct = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_eri_dance_pct = 0.04 }
+        add_to_variable = { SKR.NIS_mod_eri_dance_pct = 1 }
+
+        # 3. 南小鸟 (Kotori)：默契初5+级4；每日压力增速-0.03/级
+        set_temp_variable = { tmp_lv = SKR.SKR_Minami_Kotori_level }
+        set_temp_variable = { tmp_lv_minus1 = tmp_lv }
+        add_to_temp_variable = { tmp_lv_minus1 = -1 }
+        
+        set_variable = { SKR.NIS_mod_kotori_sync_flat = tmp_lv_minus1 }
+        multiply_variable = { SKR.NIS_mod_kotori_sync_flat = 4 }
+        add_to_variable = { SKR.NIS_mod_kotori_sync_flat = 5 }
+
+        set_temp_variable = { tmp_daily = tmp_lv }
+        multiply_temp_variable = { tmp_daily = -0.03 }
+        set_variable = { SKR.NIS_mod_kotori_daily_stress_flat = tmp_daily }
+
+        # 4. 园田海未 (Umi)：体力自然增长初0.08+级0.04；特训压力初2%+级1%；体力效率初8%+级6% (小鸟转交)
+        set_temp_variable = { tmp_lv = SKR.SKR_Sonoda_Umi_level }
+        set_temp_variable = { tmp_lv_minus1 = tmp_lv }
+        add_to_temp_variable = { tmp_lv_minus1 = -1 }
+        
+        set_variable = { SKR.NIS_mod_umi_stamina_nat_flat = tmp_lv_minus1 }
+        multiply_variable = { SKR.NIS_mod_umi_stamina_nat_flat = 0.04 }
+        add_to_variable = { SKR.NIS_mod_umi_stamina_nat_flat = 0.08 }
+
+        set_variable = { SKR.NIS_mod_umi_stress_pct = tmp_lv_minus1 }
+        multiply_variable = { SKR.NIS_mod_umi_stress_pct = 0.01 }
+        add_to_variable = { SKR.NIS_mod_umi_stress_pct = 0.02 }
+
+        set_variable = { SKR.NIS_mod_umi_stamina_pct = tmp_lv_minus1 }
+        multiply_variable = { SKR.NIS_mod_umi_stamina_pct = 0.06 }
+        add_to_variable = { SKR.NIS_mod_umi_stamina_pct = 1.08 }
+
+        # 5. 星空凛 (Rin)：体力初5+级4；每日压力增速-0.02/级 (海未的初始体力已移除)
+        set_temp_variable = { tmp_lv = SKR.SKR_Hoshizora_Rin_level }
+        set_temp_variable = { tmp_lv_minus1 = tmp_lv }
+        add_to_temp_variable = { tmp_lv_minus1 = -1 }
+        
+        set_variable = { SKR.NIS_mod_rin_stamina_flat = tmp_lv_minus1 }
+        multiply_variable = { SKR.NIS_mod_rin_stamina_flat = 4 }
+        add_to_variable = { SKR.NIS_mod_rin_stamina_flat = 5 }
+
+        set_temp_variable = { tmp_daily = tmp_lv }
+        multiply_temp_variable = { tmp_daily = -0.02 }
+        set_variable = { SKR.NIS_mod_rin_daily_stress_flat = tmp_daily }
+
+        # 6. 西木野真姬 (Maki)：歌唱初4+级3；特训压力-2%/级
+        set_temp_variable = { tmp_lv = SKR.SKR_Nishikino_Maki_level }
+        set_temp_variable = { tmp_lv_minus1 = tmp_lv }
+        add_to_temp_variable = { tmp_lv_minus1 = -1 }
+        
+        set_variable = { SKR.NIS_mod_maki_singing_flat = tmp_lv_minus1 }
+        multiply_variable = { SKR.NIS_mod_maki_singing_flat = 3 }
+        add_to_variable = { SKR.NIS_mod_maki_singing_flat = 4 }
+
+        set_variable = { SKR.NIS_mod_maki_stress_pct = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_maki_stress_pct = -0.02 }
+
+        # 7. 东条希 (Nozomi)：默契+5%/级；信仰+3%/级 (全部修正为乘算)
+        set_temp_variable = { tmp_lv = SKR.SKR_Tojo_Nozomi_level }
+        
+        set_variable = { SKR.NIS_mod_nozomi_sync_pct = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_nozomi_sync_pct = 0.05 }
+        add_to_variable = { SKR.NIS_mod_nozomi_sync_pct = 1 }
+
+        set_variable = { SKR.NIS_mod_nozomi_belief_pct = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_nozomi_belief_pct = 0.03 }
+
+        # 8. 小泉花阳 (Hanayo)：效率+5%/级；自然增长初0.05+级0.03
+        set_temp_variable = { tmp_lv = SKR.SKR_Koizumi_Hanayo_level }
+        set_temp_variable = { tmp_lv_minus1 = tmp_lv }
+        add_to_temp_variable = { tmp_lv_minus1 = -1 }
+        
+        set_variable = { SKR.NIS_mod_hanayo_singing_pct = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_hanayo_singing_pct = 0.05 }
+        add_to_variable = { SKR.NIS_mod_hanayo_singing_pct = 1 }
+
+        set_variable = { SKR.NIS_mod_hanayo_singing_nat_flat = tmp_lv_minus1 }
+        multiply_variable = { SKR.NIS_mod_hanayo_singing_nat_flat = 0.03 }
+        add_to_variable = { SKR.NIS_mod_hanayo_singing_nat_flat = 0.05 }
+
+        # 9. 矢泽妮可 (Nico)：宣发+3/级；效率+4%/级
+        set_temp_variable = { tmp_lv = SKR.SKR_Yazawa_Nico_level }
+        
+        set_variable = { SKR.NIS_mod_nico_publicity_flat = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_nico_publicity_flat = 3 }
+
+        set_variable = { SKR.NIS_mod_nico_publicity_pct = tmp_lv }
+        multiply_variable = { SKR.NIS_mod_nico_publicity_pct = 0.04 }
+        add_to_variable = { SKR.NIS_mod_nico_publicity_pct = 1 }
+
+
+
+        # 初始化动态修正变量 (确保每次刷新时归零，避免数值无限累加)
+        set_variable = { NIS_singing_modifier_e = 0 }
+        set_variable = { NIS_stamina_modifier_e = 0 }
+        set_variable = { NIS_stress_modifier_e = 0 }
+
+        # 1. 小泉花阳：歌唱自然增长加成
+        add_to_variable = { NIS_singing_modifier_e = SKR.NIS_mod_hanayo_singing_nat_flat }
+
+        # 2. 园田海未：体力自然增长加成
+        add_to_variable = { NIS_stamina_modifier_e = SKR.NIS_mod_umi_stamina_nat_flat }
+
+        # 3. 高坂穗乃果、南小鸟、星空凛：每日压力增速减免
+        add_to_variable = { NIS_stress_modifier_e = SKR.NIS_mod_honoka_daily_stress_flat }
+        add_to_variable = { NIS_stress_modifier_e = SKR.NIS_mod_kotori_daily_stress_flat }
+        add_to_variable = { NIS_stress_modifier_e = SKR.NIS_mod_rin_daily_stress_flat }
+    }
+}
 NIS_singing_effect = {
+    hidden_effect = {
+        set_temp_variable = { NIS_singing_var_temp_r = NIS_singing_var_temp }
+        multiply_temp_variable = { NIS_singing_var_temp_r = SKR.NIS_training_efficiency }
+        multiply_temp_variable = { NIS_singing_var_temp_r = SKR.NIS_mod_hanayo_singing_pct } # 花阳
+        add_to_variable = { SKR.NIS_singing_var = NIS_singing_var_temp_r }
+        clamp_variable = { var = SKR.NIS_singing_var max = 100 min = 0 }
+    }
     custom_effect_tooltip = NIS_singing_effect_tt
-    hidden_effect = {
-        add_to_variable = {SKR.NIS_singing_var = NIS_singing_var_temp}
-        clamp_variable = {
-            var = SKR.NIS_singing_var
-            max = 100
-            min = 0
-        }
-    }
 }
+
 NIS_sync_effect = {
+    hidden_effect = {
+        set_temp_variable = { NIS_sync_var_temp_r = NIS_sync_var_temp }
+        multiply_temp_variable = { NIS_sync_var_temp_r = SKR.NIS_training_efficiency }
+        multiply_temp_variable = { NIS_sync_var_temp_r = SKR.NIS_mod_nozomi_sync_pct } # 希
+        add_to_variable = { SKR.NIS_sync_var = NIS_sync_var_temp_r }
+        clamp_variable = { var = SKR.NIS_sync_var max = 100 min = 0 }
+    }
     custom_effect_tooltip = NIS_sync_effect_tt
-    hidden_effect = {
-        add_to_variable = {SKR.NIS_sync_var = NIS_sync_var_temp}
-        clamp_variable = {
-            var = SKR.NIS_sync_var
-            max = 100
-            min = 0
-        }
-    }
 }
+
 NIS_stamina_effect = {
+    hidden_effect = {
+        set_temp_variable = { NIS_stamina_var_temp_r = NIS_stamina_var_temp }
+        multiply_temp_variable = { NIS_stamina_var_temp_r = SKR.NIS_training_efficiency }
+        multiply_temp_variable = { NIS_stamina_var_temp_r = SKR.NIS_mod_umi_stamina_pct } # 海未
+        add_to_variable = { SKR.NIS_stamina_var = NIS_stamina_var_temp_r }
+        clamp_variable = { var = SKR.NIS_stamina_var max = 100 min = 0 }
+    }
     custom_effect_tooltip = NIS_stamina_effect_tt
-    hidden_effect = {
-        add_to_variable = {SKR.NIS_stamina_var = NIS_stamina_var_temp}
-        clamp_variable = {
-            var = SKR.NIS_stamina_var
-            max = 100
-            min = 0
-        }
-    }
 }
+
 NIS_publicity_effect = {
+    hidden_effect = {
+        set_temp_variable = { NIS_publicity_var_temp_r = NIS_publicity_var_temp }
+        multiply_temp_variable = { NIS_publicity_var_temp_r = SKR.NIS_training_efficiency }
+        multiply_temp_variable = { NIS_publicity_var_temp_r = SKR.NIS_mod_nico_publicity_pct } # 妮可
+        add_to_variable = { SKR.NIS_publicity_var = NIS_publicity_var_temp_r }
+        clamp_variable = { var = SKR.NIS_publicity_var max = 100 min = 0 }
+    }
     custom_effect_tooltip = NIS_publicity_effect_tt
-    hidden_effect = {
-        add_to_variable = {SKR.NIS_publicity_var = NIS_publicity_var_temp}
-        clamp_variable = {
-            var = SKR.NIS_publicity_var
-            max = 100
-            min = 0
-        }
-    }
 }
+
 NIS_dancing_effect = {
+    hidden_effect = {
+        set_temp_variable = { NIS_dancing_var_temp_r = NIS_dancing_var_temp }
+        multiply_temp_variable = { NIS_dancing_var_temp_r = SKR.NIS_training_efficiency }
+        multiply_temp_variable = { NIS_dancing_var_temp_r = SKR.NIS_mod_eri_dance_pct } # 绘里
+        add_to_variable = { SKR.NIS_dancing_var = NIS_dancing_var_temp_r }
+        clamp_variable = { var = SKR.NIS_dancing_var max = 100 min = 0 }
+    }
     custom_effect_tooltip = NIS_dancing_effect_tt
-    hidden_effect = {
-        add_to_variable = {SKR.NIS_dancing_var = NIS_dancing_var_temp}
-        clamp_variable = {
-            var = SKR.NIS_dancing_var
-            max = 100
-            min = 0
-        }
-    }
 }
+
 NIS_stress_effect = {
-    custom_effect_tooltip = NIS_stress_effect_tt
     hidden_effect = {
-        add_to_variable = {SKR.NIS_stress_var = NIS_stress_var_temp}
-        clamp_variable = {
-            var = SKR.NIS_stress_var
-            max = 100
-            min = 0
-        }
+        set_temp_variable = { NIS_stress_var_temp_r = NIS_stress_var_temp }
+        
+        set_temp_variable = { NIS_stress_modifier_total = SKR.NIS_mod_honoka_stress_pct }
+        add_to_temp_variable = { NIS_stress_modifier_total = SKR.NIS_mod_umi_stress_pct }
+        #add_to_temp_variable = { NIS_stress_modifier_total = SKR.NIS_mod_maki_stress_pct }
+        add_to_temp_variable = { NIS_stress_modifier_total = 1 }
+
+        multiply_temp_variable = { NIS_stress_var_temp_r = NIS_stress_modifier_total }
+        add_to_variable = { SKR.NIS_stress_var = NIS_stress_var_temp_r }
+        clamp_variable = { var = SKR.NIS_stress_var max = 100 min = 0 }
     }
+    custom_effect_tooltip = NIS_stress_effect_tt
 }
 
-NIS_update_club_modifier_effect = {
+NIS_belief_effect = {
     hidden_effect = {
-        #基础数值
-        set_variable = {NIS_political_power_factor_b = 0.001}
-        set_variable = {NIS_conscription_factor_b = 0.001}
-        set_variable = {NIS_industrial_capacity_factory_b = 0.001}
-        set_variable = {NIS_stability_factor_b = 0.001}
-        
-        
-        set_variable = {NIS_political_power_factor = NIS_political_power_factor_b}
-        set_variable = {NIS_conscription_factor = NIS_conscription_factor_b}
-        set_variable = {NIS_industrial_capacity_factory = NIS_industrial_capacity_factory_b}
-        set_variable = {NIS_stability_factor = NIS_stability_factor_b}
-
-        
-        set_temp_variable = {NIS_singing_var_r = SKR.NIS_singing_var}
-        set_temp_variable = {NIS_dancing_var_r = SKR.NIS_dancing_var}
-        set_temp_variable = {NIS_stamina_var_r = SKR.NIS_stamina_var}
-        set_temp_variable = {NIS_sync_var_r = SKR.NIS_sync_var}
-
-        #如果默契、体力低于50变成debuff
-        if = {
-            limit = {
-                check_variable = {SKR.NIS_sync_var < 50}
-                check_variable = {SKR.NIS_stamina_var < 50}
-            }
-            set_temp_variable = {NIS_debuff_var = 1}
-
-            multiply_temp_variable = {NIS_singing_var_r = -1}
-            multiply_temp_variable = {NIS_dancing_var_r = -1}
-            multiply_temp_variable = {NIS_stamina_var_r = -1}
-            multiply_temp_variable = {NIS_sync_var_r = -1}
-        }
-
-        set_temp_variable = {NIS_publicity_modifier = SKR.NIS_publicity_var}
-        multiply_temp_variable = {NIS_publicity_modifier = 0.001}
-        add_to_temp_variable = {NIS_publicity_modifier = 1}
-
-        #宣发乘数
-        multiply_temp_variable = {NIS_singing_var_r = NIS_publicity_modifier}
-        multiply_temp_variable = {NIS_dancing_var_r = NIS_publicity_modifier}
-        multiply_temp_variable = {NIS_stamina_var_r = NIS_publicity_modifier}
-        multiply_temp_variable = {NIS_sync_var_r = NIS_publicity_modifier}
-
-        #计算压力惩罚
-        if = {
-            limit = {
-                check_variable = {SKR.NIS_stress_var > 50}
-            }
-            set_temp_variable = {NIS_stress_modifier = SKR.NIS_stress_var}
-            add_to_temp_variable = {NIS_stress_modifier = -50}
-            if = {
-                limit = {
-                    #buff状态则缩减buff
-                    NOT = {
-                        check_variable = {NIS_debuff_var = 1}
-                    }
-                }
-                multiply_temp_variable = {NIS_stress_modifier = -0.001}
-                
-            }
-
-            else = {
-                multiply_temp_variable = {NIS_stress_modifier = 0.001}
-            }
-            add_to_temp_variable = {NIS_stress_modifier = 1}
-            multiply_temp_variable = {NIS_singing_var_r = NIS_stress_modifier}
-            multiply_temp_variable = {NIS_dancing_var_r = NIS_stress_modifier}
-            multiply_temp_variable = {NIS_stamina_var_r = NIS_stress_modifier}
-            multiply_temp_variable = {NIS_sync_var_r = NIS_stress_modifier}
-        }
-
-        multiply_variable = {NIS_political_power_factor = NIS_singing_var_r}
-        multiply_variable = {NIS_conscription_factor = NIS_dancing_var_r}
-        multiply_variable = {NIS_industrial_capacity_factory = NIS_stamina_var_r}
-        multiply_variable = {NIS_stability_factor = NIS_sync_var_r}
+        add_to_variable = { SKR.NIS_belief = NIS_belief_temp }
     }
+    custom_effect_tooltip = NIS_belief_effect_tt
 }
 
 NIS_live_prepare_effect = {
     hidden_effect = {
         clr_country_flag = NIS_idol_research_club_resting_flag
-        remove_dynamic_modifier = {modifier = NIS_idol_research_club_dynamic_modifier}
+        clr_country_flag = NIS_new_song_flag
+        remove_dynamic_modifier = { modifier = NIS_idol_research_club_dynamic_modifier }
 
-        set_variable = {SKR.NIS_singing_var = 10}
-        set_variable = {SKR.NIS_dancing_var = 10}
-        set_variable = {SKR.NIS_stamina_var = 10}
-        set_variable = {SKR.NIS_sync_var = 10}
-        set_variable = {SKR.NIS_publicity_var = 10}
-        set_variable = {SKR.NIS_stress_var = 0}
+        set_country_flag = NIS_live_preparing_flag
+
+        # 基础初始值
+        set_variable = { SKR.NIS_singing_var = 10 }
+        set_variable = { SKR.NIS_dancing_var = 10 }
+        set_variable = { SKR.NIS_stamina_var = 10 }
+        set_variable = { SKR.NIS_sync_var = 10 }
+        set_variable = { SKR.NIS_publicity_var = 10 }
+        set_variable = { SKR.NIS_stress_var = 0 }
+        set_variable = { SKR.NIS_training_efficiency = 1 }
+
+        # 调用预计算的初始等级加成
+        add_to_variable = { SKR.NIS_singing_var = SKR.NIS_mod_maki_singing_flat }
+        add_to_variable = { SKR.NIS_dancing_var = SKR.NIS_mod_eri_dance_flat }
+        add_to_variable = { SKR.NIS_sync_var = SKR.NIS_mod_kotori_sync_flat }
+        add_to_variable = { SKR.NIS_stamina_var = SKR.NIS_mod_rin_stamina_flat }
+        add_to_variable = { SKR.NIS_publicity_var = SKR.NIS_mod_nico_publicity_flat }
+    }
+}
+
+NIS_update_club_modifier_effect = {
+    hidden_effect = {
+        # 1. 基础数值
+        set_variable = { NIS_political_power_factor_b = 0.001 }
+        set_variable = { NIS_conscription_factor_b = 0.001 }
+        set_variable = { NIS_industrial_capacity_factory_b = 0.001 }
+        set_variable = { NIS_stability_factor_b = 0.001 }
+        
+        # 2. 初始化公共乘数和debuff状态
+        set_temp_variable = { NIS_core_multiplier = 1 }
+        set_temp_variable = { NIS_debuff_var = 0 } # 每次更新先重置状态，防止残留
+
+        # 3. 检查是否触发debuff (默契、体力低于50)
+        if = {
+            limit = {
+                OR = {
+                    check_variable = { SKR.NIS_sync_var < 50 }
+                    check_variable = { SKR.NIS_stamina_var < 50 }
+                }   
+            }
+            set_temp_variable = { NIS_debuff_var = 1 }
+            multiply_temp_variable = { NIS_core_multiplier = -1 }
+        }
+
+        # 4. 宣发乘数
+        set_temp_variable = { NIS_publicity_modifier = SKR.NIS_publicity_var }
+        multiply_temp_variable = { NIS_publicity_modifier = 0.001 }
+        add_to_temp_variable = { NIS_publicity_modifier = 1 }
+        multiply_temp_variable = { NIS_core_multiplier = NIS_publicity_modifier }
+
+        # 5. 计算压力惩罚
+        if = {
+            limit = { check_variable = { SKR.NIS_stress_var > 50 } }
+            set_temp_variable = { NIS_stress_modifier = SKR.NIS_stress_var }
+            add_to_temp_variable = { NIS_stress_modifier = -50 }
+            if = {
+                limit = {
+                    # buff状态则缩减buff
+                    NOT = { check_variable = { NIS_debuff_var = 1 } }
+                }
+                multiply_temp_variable = { NIS_stress_modifier = -0.001 }
+            }
+            else = {
+                # debuff状态则放大debuff
+                multiply_temp_variable = { NIS_stress_modifier = 0.001 }
+            }
+            add_to_temp_variable = { NIS_stress_modifier = 1 }
+            multiply_temp_variable = { NIS_core_multiplier = NIS_stress_modifier }
+        }
+
+        # 6. 新歌buff
+        if = {
+            limit = { has_country_flag = NIS_new_song_flag }
+            multiply_temp_variable = { NIS_core_multiplier = 1.5 }
+        }
+
+        # 7. 旧曲子debuff
+        if = {
+            limit = {
+                check_variable = { SKR.NIS_old_song_var > 0 }
+                NOT = { check_variable = { NIS_debuff_var = 1 } }
+            }
+            set_temp_variable = { NIS_old_song_modifier = 0.1 }
+            multiply_temp_variable = { NIS_old_song_modifier = SKR.NIS_old_song_var }
+            clamp_temp_variable = {
+                var = NIS_old_song_modifier
+                min = 0.5
+            }
+
+            set_temp_variable = { NIS_old_song_penalty = 1 }
+            subtract_from_temp_variable = { NIS_old_song_penalty = NIS_old_song_modifier }
+            multiply_temp_variable = { NIS_core_multiplier = NIS_old_song_penalty }
+        }
+
+        # 8. 动态修正结算
+        set_variable = { NIS_political_power_factor = NIS_political_power_factor_b }
+        multiply_variable = { NIS_political_power_factor = SKR.NIS_singing_var }
+        multiply_variable = { NIS_political_power_factor = NIS_core_multiplier }
+
+        set_variable = { NIS_conscription_factor = NIS_conscription_factor_b }
+        multiply_variable = { NIS_conscription_factor = SKR.NIS_dancing_var }
+        multiply_variable = { NIS_conscription_factor = NIS_core_multiplier }
+
+        set_variable = { NIS_industrial_capacity_factory = NIS_industrial_capacity_factory_b }
+        multiply_variable = { NIS_industrial_capacity_factory = SKR.NIS_stamina_var }
+        multiply_variable = { NIS_industrial_capacity_factory = NIS_core_multiplier }
+
+        set_variable = { NIS_stability_factor = NIS_stability_factor_b }
+        multiply_variable = { NIS_stability_factor = SKR.NIS_sync_var }
+        multiply_variable = { NIS_stability_factor = NIS_core_multiplier }
+
+        # 9. 信仰结算
+        #四维总和/20*修正*希
+        set_temp_variable = {NIS_belief_temp = 0}
+        add_to_temp_variable = {NIS_belief_temp = SKR.NIS_singing_var}
+        add_to_temp_variable = {NIS_belief_temp = SKR.NIS_dancing_var}
+        add_to_temp_variable = {NIS_belief_temp = SKR.NIS_stamina_var}
+        add_to_temp_variable = {NIS_belief_temp = SKR.NIS_sync_var}
+        divide_temp_variable = {NIS_belief_temp = 20}
+        multiply_temp_variable = {NIS_belief_temp = NIS_core_multiplier}
+        multiply_temp_variable = {NIS_belief_temp = SKR.NIS_mod_nozomi_belief_pct}
+
+    }
+    NIS_belief_effect = yes
+}
+
+
+
+
+NIS_variables_daily_update = {
+    if = {
+        limit = {
+            has_country_flag = NIS_live_preparing_flag
+        }
+        add_to_variable = {SKR.NIS_singing_var = modifier@NIS_singing_modifier}
+        add_to_variable = {SKR.NIS_dancing_var = modifier@NIS_dancing_modifier}
+        add_to_variable = {SKR.NIS_stamina_var = modifier@NIS_stamina_modifier}
+        add_to_variable = {SKR.NIS_sync_var = modifier@NIS_sync_modifier}
+        add_to_variable = {SKR.NIS_publicity_var = modifier@NIS_publicity_modifier}
+        add_to_variable = {SKR.NIS_stress_var = modifier@NIS_stress_modifier}
+    }
+}
+
+#刷新升级花费
+NIS_update_upgrade_cost = {
+    hidden_effect = {
+        meta_effect = {
+            text = {
+                if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 1}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 25}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 2}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 35}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 3}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 45}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 4}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 55}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 5}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 70}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 6}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 85}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 7}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 100}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 8}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 115}
+                }
+                else_if = {
+                    limit = {
+                        check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 9}
+                    }
+                    set_variable = {SKR.NIS_upgrade_cost = 130}
+                }
+            }
+            NIS_IDOL_SELECTED = "[?SKR.NIS_idol_selected.GetTokenKey]"
+        }
     }
 }
