@@ -1,0 +1,601 @@
+NIS_idol_research_club_category = {
+    NIS_idol_research_club_debug = {
+        visible = {
+            is_debug = yes
+        }
+        complete_effect = {
+            SKR = {
+                set_variable = {SKR.NIS_singing_var = 72}
+                set_variable = {SKR.NIS_dancing_var = 50}
+                set_variable = {SKR.NIS_stamina_var = 33}
+                set_variable = {SKR.NIS_sync_var = 62}
+                set_variable = {SKR.NIS_publicity_var = 45}
+                set_variable = {SKR.NIS_stress_var = 80}
+            }
+            add_political_power = 1
+        }
+    }
+    NIS_idol_research_club_data_print = {
+        available = {
+            always = no
+        }
+    }
+
+    NIS_idol_research_club_memeber_print = {
+        available = {
+            always = no
+        }
+    }
+
+    NIS_idol_research_club_memeber_upgrade = {
+        available = {
+            meta_trigger = {
+                text = {
+                    if = {
+                        limit = {
+                            check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 7}
+                        }
+                        set_temp_variable = {NIS_belief_temp = 10}
+                        NIS_has_belief_trigger = yes
+                    }
+                    else_if = {
+                        limit = {
+                            check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 8}
+                        }
+                        set_temp_variable = {NIS_belief_temp = 15}
+                        NIS_has_belief_trigger = yes
+                    }
+                    else_if = {
+                        limit = {
+                            check_variable = {SKR.[NIS_IDOL_SELECTED]_level = 9}
+                        }
+                        set_temp_variable = {NIS_belief_temp = 20}
+                        NIS_has_belief_trigger = yes
+                    }
+                }
+                NIS_IDOL_SELECTED = "[?SKR.NIS_idol_selected.GetTokenKey]"
+            }
+        }
+        visible = {
+            has_variable = SKR.NIS_idol_selected
+            meta_trigger = {
+                text = {
+                    check_variable = {SKR.[NIS_IDOL_SELECTED]_level < 10}
+                }
+                NIS_IDOL_SELECTED = "[?SKR.NIS_idol_selected.GetTokenKey]"
+            }
+        }
+        cost = var:SKR.NIS_upgrade_cost
+        days_remove = 7
+        remove_effect = {
+            
+            meta_effect = {
+                text = {
+                    set_temp_variable = {NIS_level_new = SKR.[NIS_IDOL_SELECTED]_level}
+                    set_temp_variable = {NIS_level_old = SKR.[NIS_IDOL_SELECTED]_level}
+                    add_to_temp_variable = {NIS_level_new = 1}
+                    add_to_variable = {SKR.[NIS_IDOL_SELECTED]_level = 1}
+                    custom_effect_tooltip = NIS_upgrade_tt
+                }
+                NIS_IDOL_SELECTED = "[?SKR.NIS_idol_selected.GetTokenKey]"
+            }
+            NIS_update_upgrade_cost = yes
+            NIS_calculate_all_idol_modifiers = yes
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+
+    NIS_live_prepare_mission_new_song = {
+        icon = GFX_decision_SKR_countdown
+		is_good = no
+		days_mission_timeout = 90
+		available = {
+			always = no
+        }
+        activation = {
+            always = no
+        }
+        modifier = {
+            NIS_stress_modifier = 0.675
+        }
+		timeout_effect = {
+            country_event = {id = NIS_live.2}
+        }
+    }
+    NIS_live_prepare_mission_old_song = {
+        icon = GFX_decision_SKR_countdown
+		is_good = no
+		days_mission_timeout = 60
+		available = {
+			always = no
+        }
+        activation = {
+            always = no
+        }
+        modifier = {
+            NIS_stress_modifier = 0.5
+        }
+		timeout_effect = {
+            country_event = {id = NIS_live.2}
+        }
+    }
+
+    NIS_club_resting_mission = {
+        icon = GFX_decision_SKR_countdown
+		is_good = no
+		days_mission_timeout = 200
+		available = {
+			always = no
+        }
+        activation = {
+            always = no
+        }
+		timeout_effect = {
+            country_event = {id = NIS_live.1}
+        }
+    }
+
+    NIS_training_decisions = {#指示牌
+        available = {
+            always = no
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+    }
+    NIS_training_singing = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            check_variable = {SKR.NIS_singing_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 15
+        days_re_enable = 20
+        cost = 20
+        complete_effect = {
+            set_country_flag = NIS_is_training_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_training_flag
+
+            set_temp_variable = {NIS_singing_var_temp = 12}
+            NIS_singing_effect = yes
+            set_temp_variable = {NIS_sync_var_temp = 1.5}
+            NIS_sync_effect = yes
+            set_temp_variable = {NIS_stress_var_temp = 5}
+            set_temp_variable = {NIS_stress_var_temp_modifier = 1}
+            add_to_temp_variable = {NIS_stress_var_temp_modifier = NIS_mod_maki_stress_pct}
+            multiply_temp_variable = {NIS_stress_var_temp = NIS_stress_var_temp_modifier}
+            NIS_stress_effect = yes
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_training_dancing = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            check_variable = {SKR.NIS_dancing_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 15
+        days_re_enable = 20
+        cost = 20
+        complete_effect = {
+            set_country_flag = NIS_is_training_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_training_flag
+
+            set_temp_variable = {NIS_dancing_var_temp = 12}
+            NIS_dancing_effect = yes
+            set_temp_variable = {NIS_sync_var_temp = 1.5}
+            NIS_sync_effect = yes
+            set_temp_variable = {NIS_stress_var_temp = 5}
+            NIS_stress_effect = yes
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_training_stamina = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            check_variable = {SKR.NIS_stamina_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 15
+        days_re_enable = 20
+        cost = 20
+        complete_effect = {
+            set_country_flag = NIS_is_training_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_training_flag
+
+            set_temp_variable = {NIS_stamina_var_temp = 12}
+            NIS_stamina_effect = yes
+            set_temp_variable = {NIS_sync_var_temp = 1.5}
+            NIS_sync_effect = yes
+            set_temp_variable = {NIS_stress_var_temp = 5}
+            NIS_stress_effect = yes
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_training_sync = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            check_variable = {SKR.NIS_sync_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 15
+        days_re_enable = 20
+        cost = 20
+        complete_effect = {
+            set_country_flag = NIS_is_training_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_training_flag
+
+            set_temp_variable = {NIS_sync_var_temp = 12}
+            NIS_sync_effect = yes
+            set_temp_variable = {NIS_stress_var_temp = 5}
+            NIS_stress_effect = yes
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_training_publicity = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            check_variable = {SKR.NIS_publicity_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_training_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 15
+        days_re_enable = 20
+        cost = 20
+        complete_effect = {
+            set_country_flag = NIS_is_training_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_training_flag
+
+            set_temp_variable = {NIS_publicity_var_temp = 12}
+            NIS_publicity_effect = yes
+            set_temp_variable = {NIS_stress_var_temp = 5}
+            NIS_stress_effect = yes
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_exercise_decisions = {#指示牌
+        available = {
+            always = no
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+    }
+    NIS_exercise_singing = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            check_variable = {SKR.NIS_singing_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 20
+        days_re_enable = 25
+        cost = 15
+        complete_effect = {
+            set_country_flag = NIS_is_exercise_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_exercise_flag
+        }
+        modifier = {
+            NIS_singing_modifier = 0.5
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_exercise_dancing = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            check_variable = {SKR.NIS_dancing_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 20
+        days_re_enable = 25
+        cost = 15
+        complete_effect = {
+            set_country_flag = NIS_is_exercise_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_exercise_flag
+        }
+        modifier = {
+            NIS_dancing_modifier = 0.5
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_exercise_stamina = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            check_variable = {SKR.NIS_stamina_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 20
+        days_re_enable = 25
+        cost = 15
+        complete_effect = {
+            set_country_flag = NIS_is_exercise_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_exercise_flag
+
+        }
+        modifier = {
+            NIS_stamina_modifier = 0.5
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_exercise_sync = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            check_variable = {SKR.NIS_sync_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 20
+        days_re_enable = 25
+        cost = 15
+        complete_effect = {
+            set_country_flag = NIS_is_exercise_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_exercise_flag
+
+        }
+        modifier = {
+            NIS_sync_modifier = 0.5
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+    NIS_exercise_publicity = {
+        available = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            check_variable = {SKR.NIS_publicity_var < 100}
+        }
+        visible = {
+            NOT = {
+                has_country_flag = NIS_is_exercise_flag
+            }
+            NOT = {
+                has_country_flag = NIS_idol_research_club_resting_flag
+            }
+        }
+        days_remove = 20
+        days_re_enable = 25
+        cost = 15
+        complete_effect = {
+            set_country_flag = NIS_is_exercise_flag
+        }
+        
+        remove_effect = {
+            clr_country_flag = NIS_is_exercise_flag
+
+        }
+        modifier = {
+            NIS_publicity_modifier = 0.5
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+
+    NIS_take_a_rest = {
+        available = {
+            check_variable = {SKR.NIS_stress_var > 0}
+        }
+        days_remove = 7
+        days_re_enable = 14
+        custom_cost_trigger = {
+            command_power > 14
+        }
+        custom_cost_text = decision_cost_CP_15
+        remove_effect = {
+            set_temp_variable = {NIS_stress_var_temp = -15}
+            NIS_stress_effect = yes
+            set_temp_variable = {NIS_sync_var_temp = 2}
+            NIS_sync_effect = yes
+        }
+        ai_will_do = {
+            factor = 1
+        }
+    }
+
+    NIS_trade_a_civ_fac = {
+        icon = GFX_decision_IRIS_generic_economic_growth
+        available = {
+            set_temp_variable = {NIS_belief_temp = 25}
+            NIS_has_belief_trigger = yes
+        }
+        visible = {
+            check_variable = {SKR.NIS_civ_fac_traded < 20}
+        }
+        days_remove = 70
+        custom_trigger_tooltip = {
+            set_temp_variable = {NIS_belief_temp = 25}
+            NIS_has_belief_trigger = yes
+        }
+        custom_cost_text = decision_cost_belief_25
+        complete_effect = {
+            set_temp_variable = {NIS_belief_temp = -25}
+            NIS_belief_effect = yes
+        }
+        remove_effect = {
+            add_offsite_building = { type = industrial_complex level = 1 }
+            add_to_variable = {SKR.NIS_civ_fac_traded = 1}
+        }
+        ai_will_do = {
+            factor = 10
+        }
+    }
+    NIS_trade_an_arms_fac = {
+        icon = GFX_decision_IRIS_generic_development
+        available = {
+            set_temp_variable = {NIS_belief_temp = 30}
+            NIS_has_belief_trigger = yes
+        }
+        visible = {
+            check_variable = {SKR.NIS_arms_fac_traded < 20}
+        }
+        days_remove = 70
+        custom_trigger_tooltip = {
+            set_temp_variable = {NIS_belief_temp = 30}
+            NIS_has_belief_trigger = yes
+        }
+        custom_cost_text = decision_cost_belief_30
+        complete_effect = {
+            set_temp_variable = {NIS_belief_temp = -30}
+            NIS_belief_effect = yes
+        }
+        remove_effect = {
+            add_offsite_building = { type = arms_factory level = 1 }
+            add_to_variable = {SKR.NIS_arms_fac_traded = 1}
+        }
+        ai_will_do = {
+            factor = 10
+        }
+    }
+    NIS_lovelive = {
+        icon = GFX_decision_IRIS_generic_propaganda
+        available = {
+            set_temp_variable = {NIS_belief_temp = 10}
+            NIS_has_belief_trigger = yes
+        }
+        days_remove = 10
+        custom_trigger_tooltip = {
+            set_temp_variable = {NIS_belief_temp = 10}
+            NIS_has_belief_trigger = yes
+        }
+        custom_cost_text = decision_cost_belief_10
+        complete_effect = {
+            set_temp_variable = {NIS_belief_temp = -10}
+            NIS_belief_effect = yes
+        }
+        remove_effect = {
+            add_political_power = 50
+        }
+        ai_will_do = {
+            factor = 10
+        }
+    }
+}
